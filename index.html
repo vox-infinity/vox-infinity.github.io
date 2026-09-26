@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description"
+        content="Vox-Infinity: the first benchmark for evaluating long-context understanding in spoken language models.">
+  <meta property="og:title" content="Vox-Infinity: Benchmarking the Limits of Long-Context Spoken Language Models"/>
+  <title>Vox-Infinity</title>
+  <link href="https://fonts.googleapis.com/css?family=Roboto:400,700|Lora:400,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --purple: #6a11cb;
+      --gold:   #fcc625;
+      --ink:    #1f2430;
+      --muted:  #5b6472;
+      --line:   #e7e9ef;
+      --card:   #ffffff;
+      --bg:     #f6f7fb;
+      --accent-soft: #f0eaff;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.65;
+    }
+    a { color: var(--purple); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      background: linear-gradient(135deg, #6a11cb 0%, #fcc625 100%);
+      color: #fff;
+      padding: 3.4rem 1.2rem 3rem;
+      text-align: center;
+    }
+    .hero h1 {
+      font-family: 'Roboto', sans-serif;
+      font-weight: 700;
+      font-size: clamp(2.6rem, 6vw, 4rem);
+      margin: 0;
+      letter-spacing: 1px;
+      text-shadow: 2px 2px 6px rgba(0,0,0,.35);
+    }
+    .hero .subtitle {
+      font-family: 'Lora', serif;
+      font-weight: 400;
+      font-size: clamp(1.05rem, 2.6vw, 1.5rem);
+      margin: .8rem auto 0;
+      max-width: 820px;
+      text-shadow: 1px 1px 3px rgba(0,0,0,.3);
+    }
+    .hero .venue {
+      margin-top: .7rem;
+      font-size: .95rem;
+      opacity: .92;
+      letter-spacing: .5px;
+    }
+    .btn-row {
+      margin-top: 1.6rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: .7rem;
+      justify-content: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      background: #101114;
+      color: #fff;
+      padding: .62rem 1.25rem;
+      border-radius: 30px;
+      font-size: 1rem;
+      font-weight: 500;
+      transition: transform .15s ease, box-shadow .15s ease;
+      box-shadow: 0 3px 10px rgba(0,0,0,.2);
+    }
+    .btn:hover { transform: translateY(-2px); text-decoration: none; color: #fff; box-shadow: 0 6px 16px rgba(0,0,0,.28); }
+
+    /* ---------- Layout ---------- */
+    section.block { padding: 3rem 1.2rem; }
+    .wrap { max-width: 1040px; margin: 0 auto; }
+    .wrap-narrow { max-width: 820px; margin: 0 auto; }
+    h2.section-title {
+      text-align: center;
+      font-size: clamp(1.7rem, 3.4vw, 2.1rem);
+      font-weight: 700;
+      margin: 0 0 .4rem;
+    }
+    .section-sub {
+      text-align: center;
+      color: var(--muted);
+      margin: 0 auto 2rem;
+      max-width: 720px;
+    }
+    .rule { width: 64px; height: 4px; border-radius: 4px; background: var(--gold); margin: .6rem auto 1.8rem; }
+    p.lead { font-size: 1.05rem; text-align: justify; }
+
+    /* ---------- Scenario cards ---------- */
+    .scenarios {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.2rem;
+    }
+    .scn {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(20,20,50,.05);
+      display: flex;
+      flex-direction: column;
+    }
+    .scn img { width: 100%; display: block; background: #fdf6e3; }
+    .scn .scn-body { padding: 1rem 1.1rem 1.2rem; }
+    .scn .tag {
+      display: inline-block;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      color: var(--purple);
+      background: var(--accent-soft);
+      padding: .2rem .6rem;
+      border-radius: 20px;
+      margin-bottom: .5rem;
+    }
+    .scn h3 { margin: .1rem 0 .4rem; font-size: 1.12rem; }
+    .scn p { margin: 0; font-size: .93rem; color: var(--muted); }
+
+    /* ---------- Stat cards ---------- */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 1rem;
+      margin-bottom: 2.4rem;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.1rem .6rem;
+      text-align: center;
+      box-shadow: 0 3px 10px rgba(20,20,50,.04);
+    }
+    .stat .num {
+      font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+      font-weight: 700;
+      color: var(--purple);
+      line-height: 1.1;
+    }
+    .stat .lbl { font-size: .78rem; color: var(--muted); margin-top: .3rem; }
+
+    /* ---------- Tables ---------- */
+    .table-scroll { overflow-x: auto; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
+    table { border-collapse: collapse; width: 100%; font-size: .9rem; min-width: 640px; }
+    th, td { padding: .6rem .7rem; text-align: center; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    th { background: #f2f0fb; font-weight: 700; color: #33304a; }
+    td:first-child, th:first-child { text-align: left; }
+    tbody tr:hover { background: #faf9ff; }
+    tr.ours td { background: #fff8e6; font-weight: 600; }
+    tr.ours:hover td { background: #fff2cf; }
+    tr.subrow td:first-child { padding-left: 1.6rem; font-weight: 400; color: var(--muted); }
+    .yes { color: #12925a; font-weight: 700; }
+    .no  { color: #d0342c; font-weight: 700; }
+    .best { color: var(--purple); font-weight: 700; }
+    .tbl-caption { font-size: .85rem; color: var(--muted); margin: .7rem auto 0; max-width: 900px; text-align: center; }
+
+    /* ---------- Figures ---------- */
+    figure { margin: 0 0 1.5rem; }
+    figure img {
+      width: 100%; display: block; border-radius: 12px;
+      border: 1px solid var(--line); background: #fff;
+    }
+    figcaption { font-size: .85rem; color: var(--muted); text-align: center; margin-top: .6rem; }
+    .fig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; }
+
+    /* ---------- Findings ---------- */
+    .findings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; margin-top: 2rem; }
+    .finding {
+      background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--gold);
+      border-radius: 12px; padding: 1.1rem 1.2rem; box-shadow: 0 3px 10px rgba(20,20,50,.04);
+    }
+    .finding h4 { margin: 0 0 .5rem; font-size: 1.02rem; color: var(--purple); }
+    .finding p { margin: 0; font-size: .92rem; color: #444b58; }
+
+    /* ---------- Alternating bg ---------- */
+    .alt { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+    /* ---------- BibTeX ---------- */
+    pre.bibtex {
+      background: #14161c; color: #e8eaf0; padding: 1.2rem 1.4rem; border-radius: 12px;
+      overflow-x: auto; font-size: .86rem; line-height: 1.55;
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+    }
+
+    footer { text-align: center; padding: 2rem 1.2rem; color: var(--muted); font-size: .9rem; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 860px) {
+      .scenarios { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(3, 1fr); }
+      .findings { grid-template-columns: 1fr; }
+      .fig-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ===================== HERO ===================== -->
+  <header class="hero">
+    <h1>Vox-Infinity</h1>
+    <p class="subtitle">Benchmarking the Limits of Long-Context Spoken Language Models</p>
+    <p class="venue">The first benchmark for long-context understanding in spoken language models</p>
+    <div class="btn-row">
+      <a class="btn" href="https://github.com/vox-infinity/vox-infinity.github.io" target="_blank" rel="noopener">💻 Code</a>
+      <a class="btn" href="https://vox-infinity.github.io" target="_blank" rel="noopener">🌐 Project Page</a>
+    </div>
+  </header>
+
+  <!-- ===================== ABSTRACT ===================== -->
+  <section class="block">
+    <div class="wrap-narrow">
+      <h2 class="section-title">Abstract</h2>
+      <div class="rule"></div>
+      <p class="lead">
+        Long-context understanding remains a fundamental challenge for large language models, as excessively long
+        inputs often lead models to forget salient information. This issue is even more pronounced in the speech
+        domain, where audio, as a low-compression modality, requires substantially more embeddings than text to
+        preserve both semantic content and acoustic cues. To address this challenge, we introduce
+        <b>Vox-Infinity</b>, the first benchmark specifically designed to evaluate long-context understanding in
+        spoken language models. Vox-Infinity systematically extends audio history along two dimensions:
+        <b>turn count</b> and <b>turn duration</b>. It covers a diverse range of representative scenarios with
+        varying interaction structures and semantic complexity. Crucially, Vox-Infinity provides explicit
+        <b>answer-provenance annotations</b> and organizes samples according to the amount of historical context
+        required to resolve each query, enabling precise and length-aware evaluation. Extensive evaluations of
+        seven representative spoken language models reveal a clear overall <b>recency effect</b>: models generally
+        achieve higher accuracy when answer-supporting evidence is closer to the query, but struggle to retrieve
+        and use evidence located farther back in the dialogue history.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===================== SCENARIOS (BIG FIGURE) ===================== -->
+  <section class="block alt">
+    <div class="wrap">
+      <h2 class="section-title">Three Long-Context Spoken Scenarios</h2>
+      <div class="rule"></div>
+      <p class="section-sub">
+        Vox-Infinity scales dialogue history along turn count and turn duration across three complementary
+        scenarios, each targeting a distinct long-context capability.
+      </p>
+      <div class="scenarios">
+        <div class="scn">
+          <img src="static/images/scenario_multiturn.png" alt="Ultra Multi-Turn Dialogue">
+          <div class="scn-body">
+            <span class="tag">Fine-grained retrieval</span>
+            <h3>(a) Ultra Multi-Turn Dialogue</h3>
+            <p>Conversations with 20+ turns (from SpokenWOZ). Frequent back-and-forth exchanges that require
+               retrieving exact slot values, e.g. phone numbers and train IDs, from dense histories.</p>
+          </div>
+        </div>
+        <div class="scn">
+          <img src="static/images/scenario_monologue.png" alt="Personal Monologue">
+          <div class="scn-body">
+            <span class="tag">Multi-hop reasoning</span>
+            <h3>(b) Personal Monologue</h3>
+            <p>Single-speaker speeches longer than two minutes (from GigaSpeech). Questions require multi-hop
+               reasoning over evidence distributed throughout long-form speech.</p>
+          </div>
+        </div>
+        <div class="scn">
+          <img src="static/images/scenario_beyond.png" alt="Beyond-Semantic Dialogue">
+          <div class="scn-body">
+            <span class="tag">Paralinguistic memory</span>
+            <h3>(c) Beyond-Semantic Dialogue</h3>
+            <p>Extended conversations (from IEMOCAP + emotion-controlled TTS) that require retaining and
+               retrieving emotions conveyed through vocal expression, not text alone.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== KEY STATISTICS ===================== -->
+  <section class="block">
+    <div class="wrap">
+      <h2 class="section-title">Key Statistics</h2>
+      <div class="rule"></div>
+
+      <div class="stats">
+        <div class="stat"><div class="num">1,474</div><div class="lbl">Sessions</div></div>
+        <div class="stat"><div class="num">13,516</div><div class="lbl">QA pairs</div></div>
+        <div class="stat"><div class="num">127.96&nbsp;h</div><div class="lbl">Total audio</div></div>
+        <div class="stat"><div class="num">312.5&nbsp;s</div><div class="lbl">Avg. session</div></div>
+        <div class="stat"><div class="num">36.38</div><div class="lbl">Avg. turns</div></div>
+        <div class="stat"><div class="num">7</div><div class="lbl">Models tested</div></div>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Benchmark</th><th>Sessions</th><th>QAs</th><th>Dur. (h)</th>
+              <th>Avg. Dur. (s)</th><th>Avg. Trns.</th><th>Provenance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>VoxDialogue</td><td>4,526</td><td>4,526</td><td>42.56</td><td>33.9</td><td>6.70</td><td class="no">✗</td></tr>
+            <tr><td>ContextDialog</td><td>653</td><td>2,612</td><td>12.50</td><td>68.9</td><td>10.60</td><td class="no">✗</td></tr>
+            <tr><td>LA-Bench</td><td>2,429</td><td>2,429</td><td>79.12</td><td>117.3</td><td>1.00</td><td class="no">✗</td></tr>
+            <tr><td>BLAB</td><td>1,176</td><td>1,600</td><td>833.0</td><td>2,550.0</td><td>1.00</td><td class="no">✗</td></tr>
+            <tr class="ours"><td>Vox-Infinity (ours)</td><td>1,474</td><td>13,516</td><td>127.96</td><td>312.5</td><td>36.38</td><td class="yes">✓</td></tr>
+            <tr class="subrow"><td>— Ultra Multi-Turn</td><td>991</td><td>7,086</td><td>47.10</td><td>171.1</td><td>35.89</td><td class="yes">✓</td></tr>
+            <tr class="subrow"><td>— Personal Monologues</td><td>159</td><td>1,050</td><td>52.83</td><td>1,196.1</td><td>1.00</td><td class="yes">✓</td></tr>
+            <tr class="subrow"><td>— Beyond-Semantic</td><td>324</td><td>5,380</td><td>28.03</td><td>311.4</td><td>55.23</td><td class="yes">✓</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="tbl-caption">
+        Table 1. Comparison with existing long-context audio benchmarks. Vox-Infinity is the first to provide
+        explicit answer-provenance annotations and multiple required-context-duration bins
+        (0–2, 2–4, 4–8, 8+&nbsp;min).
+      </p>
+
+      <div class="fig-grid" style="margin-top:2.4rem;">
+        <figure>
+          <img src="static/images/scale.png" alt="Dataset scale comparison">
+          <figcaption>Dataset-scale comparison by average turns and average session duration (marker size = total hours).</figcaption>
+        </figure>
+        <figure>
+          <img src="static/images/history_duration.png" alt="Required history duration distribution">
+          <figcaption>Distribution of required history durations across the three subsets (50&nbsp;s bins, log count).</figcaption>
+        </figure>
+      </div>
+      <figure>
+        <img src="static/images/wordcloud.png" alt="Word cloud of common topics">
+        <figcaption>Word cloud of common topics — many queries target concrete, verifiable slots (phone numbers, train IDs, restaurants).</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ===================== RESULTS ===================== -->
+  <section class="block alt">
+    <div class="wrap">
+      <h2 class="section-title">Main Findings</h2>
+      <div class="rule"></div>
+      <p class="section-sub">
+        We benchmark seven spoken language models — Qwen3-Omni, GLM-4-Voice, AudioFlamingo3, AudioFlamingo&nbsp;Next,
+        MiMo-Audio, Gemini-3.1-Pro and Qwen3.5-Plus — with dialogue history given as either text or audio.
+      </p>
+
+      <figure>
+        <img src="static/images/recency_curves.png" alt="Recency curves">
+        <figcaption>
+          Fine-grained accuracy under audio history across 30&nbsp;s required-context-duration intervals.
+          Thick gray curves = model average. Despite local fluctuations, both subsets show an overall recency effect.
+        </figcaption>
+      </figure>
+
+      <div class="table-scroll" style="margin-top:1.4rem;">
+        <table>
+          <thead>
+            <tr>
+              <th rowspan="2">Model</th>
+              <th colspan="2">Ultra Multi-Turn</th>
+              <th colspan="2">Personal Monologues</th>
+              <th colspan="2">Beyond-Semantic</th>
+            </tr>
+            <tr>
+              <th>Text</th><th>Audio</th><th>Text</th><th>Audio</th><th>Text</th><th>Audio</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Qwen3-Omni</td>       <td class="best">84.8</td><td>55.0</td><td class="best">85.5</td><td>70.5</td><td>46.2</td><td class="best">53.2</td></tr>
+            <tr><td>GLM-4-Voice</td>      <td class="best">59.4</td><td>34.8</td><td class="best">27.6</td><td>13.2</td><td class="best">41.0</td><td>22.3</td></tr>
+            <tr><td>AudioFlamingo3</td>   <td class="best">43.4</td><td>34.4</td><td class="best">49.0</td><td>44.0</td><td>18.5</td><td class="best">25.5</td></tr>
+            <tr><td>AudioFlamingo Next</td><td class="best">74.9</td><td>32.2</td><td class="best">62.2</td><td>45.4</td><td>41.2</td><td class="best">46.7</td></tr>
+            <tr><td>MiMo-Audio</td>       <td class="best">76.6</td><td>22.5</td><td class="best">67.7</td><td>12.5</td><td>30.0</td><td class="best">40.3</td></tr>
+            <tr><td>Gemini-3.1-Pro<sup>†</sup></td><td class="best">79.0</td><td>62.8</td><td class="best">82.6</td><td>60.1</td><td>53.2</td><td class="best">57.5</td></tr>
+            <tr><td>Qwen3.5-Plus<sup>†</sup></td> <td class="best">81.1</td><td>56.8</td><td class="best">84.4</td><td>64.6</td><td>52.9</td><td class="best">58.1</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="tbl-caption">
+        Table 2. Average accuracy (%) per subset under text vs. audio history. Higher of the two is highlighted;
+        <sup>†</sup> marks closed-source models.
+      </p>
+
+      <div class="findings">
+        <div class="finding">
+          <h4>Overall recency effect</h4>
+          <p>Accuracy declines as supporting evidence moves farther from the query. On Ultra Multi-Turn (audio),
+             the model average falls 43.4%→38.2% from 0–2 to 4–8&nbsp;min; on Beyond-Semantic it drops
+             46.3%→39.7%→23.7% beyond eight minutes.</p>
+        </div>
+        <div class="finding">
+          <h4>Text history: semantics</h4>
+          <p>Compact transcripts better retain precise lexical evidence. On Ultra Multi-Turn, text history beats
+             audio for every model (mean 71.3% vs. 42.6%), where questions need exact slot values.</p>
+        </div>
+        <div class="finding">
+          <h4>Audio history: prosody</h4>
+          <p>Transcripts discard intonation and intensity. On Beyond-Semantic, audio history outperforms text for
+             six of seven models, preserving paralinguistic emotion cues unavailable in text.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CITATION ===================== -->
+  <section class="block">
+    <div class="wrap-narrow">
+      <h2 class="section-title">Citation</h2>
+      <div class="rule"></div>
+<pre class="bibtex">@inproceedings{voxinfinity2027,
+  title     = {Vox-Infinity: Benchmarking the Limits of Long-Context
+               Spoken Language Models},
+  author    = {Anonymous},
+  booktitle = {Under review},
+  year      = {2027},
+  url       = {https://vox-infinity.github.io}
+}</pre>
+      <p class="tbl-caption">Cases and datasets are available at
+        <a href="https://vox-infinity.github.io">https://vox-infinity.github.io</a>.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>Vox-Infinity &middot; A benchmark for long-context spoken language understanding.<br>
+       Data is released for academic and responsible research use only.</p>
+  </footer>
+
+</body>
+</html>
