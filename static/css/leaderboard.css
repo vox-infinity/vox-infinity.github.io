@@ -1,0 +1,89 @@
+#leaderboard {scroll-margin-top: 8px}
+.board-toolbar, .board-tabs, .board-person, .board-score {display:flex; align-items:center}
+.board-toolbar {justify-content:space-between; gap:.75rem; margin:0 0 1rem; flex-wrap:wrap}
+.board-tabs {gap:.2rem; padding:.25rem; background:#f2f0fb; border-radius:12px; flex-wrap:wrap}
+.board-tabs button, .board th button, .board-toolbar select {font:inherit; color:inherit; cursor:pointer}
+.board-tabs button, .board th button {border:0; background:none; font-weight:600}
+.board-tabs button {font-size:.89rem; padding:.55rem .94rem; border-radius:9px; color:#5a536f}
+.board-tabs button:hover, .board th button:hover {color:var(--purple)}
+.board-tabs [aria-pressed=true] {background:var(--purple); color:white}
+.board-tabs [aria-pressed=true]:hover {color:white}
+.board-toolbar select {border:1px solid #d6d4e2; padding:.59rem .8rem; border-radius:10px; font-size:.9rem; background:#fff}
+.board :focus-visible, .board-toolbar :focus-visible {outline:2px solid var(--purple);outline-offset:2px}
+.board {font-variant-numeric:tabular-nums}
+.board table {min-width:0; table-layout:fixed; font-size:.95rem}
+.board th, .board td {padding:.75rem 1rem}
+.board tfoot th,.board tfoot td {border-top:2px solid #dbd3ee;border-bottom:0;background:#f5f2fc;font-weight:700}
+.board tfoot th:first-child {text-align:left}
+.board .average {font-weight:700}
+.board th:first-child, .board td:first-child {text-align:center; width:8%}
+.board th:nth-child(2), .board td:nth-child(2) {text-align:left; width:31%}
+.board th:last-child, .board td:last-child {width:16%}
+.board thead th:nth-child(5) {width:10%}
+.board th button {padding:.25rem .1rem; white-space:nowrap}
+.board th[aria-sort=descending] button,.board th[aria-sort=ascending] button {color:var(--purple)}
+.board th button span {font-size:.84em; margin-left:.4em}
+.board tbody tr:first-child {background:#fff9e9}
+.rank {display:inline-flex; justify-content:center; align-items:center; width:1.8rem; height:1.8rem; color:#69667b; font-size:.88rem; border-radius:50%}
+.rank.top {font-weight:700; color:#69460c; background:#ffe08a}
+.board-person {gap:.9rem; font-weight:600;line-height:1.35}
+.board-person img {width:30px; height:30px; object-fit:contain; flex:none}
+.board-person img.round {border-radius:6px}
+.board-person small {display:block; font-weight:400; color:var(--muted);font-size:.78rem;margin-top:.15rem}
+.board-score {gap:1rem; justify-content:flex-end}
+.board-score .track {flex:1;height:6px; border-radius:3px; background:#eeedf3;overflow:hidden}
+.board-score .track i {display:block; height:100%;background:#9762d7; border-radius:3px}
+.board-score .track.text i {background:#e5ac23}
+.board-score .value {width:3.9rem; text-align:right}
+.board .delta {font-weight:600}
+.board .positive {color:#087657}
+.board .negative {color:#a04c34}
+.board sup {font-size:.65rem; line-height:0}
+.board .mobile {display:none}
+.board-caption {font-size:.85rem;margin-top:.8rem;color:var(--muted)}
+.board-caption p {margin:.25rem 0}
+#leaderboard .section-sub {margin-bottom:1.5rem}
+@media(max-width:980px){
+  .board th, .board td {padding:.75rem .5rem}
+  .board .track {display:none}
+  .board th:nth-child(2), .board td:nth-child(2) {width:40%}
+  .board-score {justify-content:center}
+  .board-score .value {text-align:center;width:auto}
+  .board th:last-child, .board td:last-child {width:20%}
+  .board-person {gap:.6rem;white-space:normal;overflow-wrap:anywhere}
+  .board-tabs button {padding:.52rem .65rem}
+}
+@media(max-width:640px){
+  #leaderboard {padding-inline:.75rem}
+  .board-toolbar {justify-content:center}
+  .board-tabs {justify-content:center;width:100%;padding:.25rem}
+  .board-tabs button {padding:.48rem .55rem;font-size:.81rem;flex:auto}
+  .board .desktop {display:none}
+  .board .mobile {display:inline}
+  .board table {font-size:.78rem}
+  .board th,.board td {padding:.67rem .15rem}
+  .board-person {gap:.32rem}
+  .board-person div {font-size:.73rem}
+  .board-person img {width:21px;height:21px}
+  .board-person small {font-size:.69rem}
+  .board thead th:nth-child(2),.board tbody td:nth-child(2) {width:32%}
+  .board thead th:nth-child(5) {width:15%}
+  .board th:last-child,.board td:last-child {width:14%}
+  .board tfoot th:first-child {width:auto}
+  .board-tabs {display:grid;grid-template-columns:repeat(3,1fr)}
+  .board-tabs button {padding:.5rem .1rem;font-size:.75rem;min-height:100%}
+  .board th button {font-size:.75rem}
+  .board th button span {margin-left:.12em}
+  .rank {font-size:.73rem;width:1.25rem;height:1.25rem}
+  .board-caption {padding:0 .35rem}
+  .board sup {font-size:.55rem}
+}
+@media(max-width:360px){
+  .board table {font-size:.7rem}
+  .board th button {font-size:.69rem}
+  .board-person img {width:17px;height:17px}
+  .board-person div {font-size:.68rem}
+  .board-tabs button {font-size:.68rem}
+  .board th button {font-size:.65rem}
+  .board-person small {font-size:.63rem}
+}
